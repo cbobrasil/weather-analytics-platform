@@ -188,6 +188,26 @@
     }
 
     .chip-remove:hover { color: #f87171; }
+
+    .period-selector {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .period-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      transition: all 0.15s;
+    }
+
+    .period-btn:hover { border-color: #3b82f6; color: #93c5fd; }
+    .period-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
   </style>
 </head>
 <body>
@@ -203,6 +223,11 @@
     <div class="search-wrapper">
       <input id="city-input" type="text" placeholder="Search any city..." autocomplete="off" />
       <ul id="suggestions" class="suggestions hidden"></ul>
+    </div>
+    <div class="period-selector">
+      <button class="period-btn active" data-days="7">7d</button>
+      <button class="period-btn" data-days="14">14d</button>
+      <button class="period-btn" data-days="30">30d</button>
     </div>
     <span id="status"></span>
     <button id="fav-btn" class="fav-btn hidden">☆ Save</button>
@@ -226,10 +251,11 @@
 </main>
 
 <script>
-  let tempChart    = null;
-  let precipChart  = null;
+  let tempChart     = null;
+  let precipChart   = null;
   let debounceTimer = null;
-  let currentCity  = null;
+  let currentCity   = null;
+  let currentPeriod = 7;
 
   // ── Favorites ──────────────────────────────────────────────
   const LS_KEY = 'weather-favorites';
@@ -297,13 +323,13 @@
     return data.results || [];
   }
 
-  async function fetchWeather(lat, lon) {
-    // past_days=13 + forecast_days=1 = 14 days exactly (2 full weeks)
+  async function fetchWeather(lat, lon, period) {
+    // fetch exactly period*2 days: second half = this period, first half = prev period
     const url =
       `https://api.open-meteo.com/v1/forecast` +
       `?latitude=${lat}&longitude=${lon}` +
       `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum` +
-      `&past_days=13&forecast_days=1` +
+      `&past_days=${period * 2 - 1}&forecast_days=1` +
       `&timezone=auto`;
 
     const res = await fetch(url);
@@ -311,13 +337,21 @@
     return res.json();
   }
 
-  // Returns ["Mon\n12/05", "Tue\n13/05", ...] for a given date string array
-  function fmtDayLabel(dateStr) {
-    const d = new Date(dateStr + 'T00:00:00');
-    const weekday = d.toLocaleDateString('en-GB', { weekday: 'short' });
-    const day     = String(d.getDate()).padStart(2, '0');
-    const month   = String(d.getMonth() + 1).padStart(2, '0');
-    return [weekday, `${day}/${month}`];
+  function fmtDayLabel(dateStr, period) {
+    const d     = new Date(dateStr + 'T00:00:00');
+    const day   = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    if (period === 7) {
+      const weekday = d.toLocaleDateString('en-GB', { weekday: 'short' });
+      return [weekday, `${day}/${month}`];
+    }
+    return `${day}/${month}`;
+  }
+
+  function periodLabel(period) {
+    if (period === 7)  return ['This week',   'Prev week'];
+    if (period === 14) return ['Last 14 days', 'Prev 14 days'];
+    return ['Last 30 days', 'Prev 30 days'];
   }
 
   const GRID = 'rgba(255,255,255,0.05)';
@@ -331,20 +365,19 @@
     bodyColor: '#e2e8f0',
   };
 
-  function renderCharts(data) {
-    const times   = data.daily.time;                  // 14 entries
-    const prevWeek = { idx: [0, 7] };
-    const thisWeek = { idx: [7, 14] };
+  function renderCharts(data, period) {
+    const times = data.daily.time;
+    const half  = period;
+    const slice = (arr, start, end) => arr.slice(start, end);
 
-    const slice = (arr, w) => arr.slice(w.idx[0], w.idx[1]);
-
-    const labels   = slice(times, thisWeek).map(fmtDayLabel);
-    const maxThis  = slice(data.daily.temperature_2m_max,  thisWeek);
-    const maxPrev  = slice(data.daily.temperature_2m_max,  prevWeek);
-    const minThis  = slice(data.daily.temperature_2m_min,  thisWeek);
-    const minPrev  = slice(data.daily.temperature_2m_min,  prevWeek);
-    const precipThis = slice(data.daily.precipitation_sum, thisWeek);
-    const precipPrev = slice(data.daily.precipitation_sum, prevWeek);
+    const labels     = slice(times, half, half * 2).map(d => fmtDayLabel(d, period));
+    const maxThis    = slice(data.daily.temperature_2m_max,  half, half * 2);
+    const maxPrev    = slice(data.daily.temperature_2m_max,  0, half);
+    const minThis    = slice(data.daily.temperature_2m_min,  half, half * 2);
+    const minPrev    = slice(data.daily.temperature_2m_min,  0, half);
+    const precipThis = slice(data.daily.precipitation_sum,   half, half * 2);
+    const precipPrev = slice(data.daily.precipitation_sum,   0, half);
+    const [labelThis, labelPrev] = periodLabel(period);
 
     if (tempChart)   tempChart.destroy();
     if (precipChart) precipChart.destroy();
@@ -355,14 +388,14 @@
         labels,
         datasets: [
           {
-            label: 'Max — this week',
+            label: `Max — ${labelThis}`,
             data: maxThis,
             borderColor: '#f97316',
             backgroundColor: 'rgba(249,115,22,0.08)',
             fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
           },
           {
-            label: 'Max — prev week',
+            label: `Max — ${labelPrev}`,
             data: maxPrev,
             borderColor: '#f97316',
             borderDash: [5, 4],
@@ -370,14 +403,14 @@
             fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
           },
           {
-            label: 'Min — this week',
+            label: `Min — ${labelThis}`,
             data: minThis,
             borderColor: '#38bdf8',
             backgroundColor: 'rgba(56,189,248,0.08)',
             fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
           },
           {
-            label: 'Min — prev week',
+            label: `Min — ${labelPrev}`,
             data: minPrev,
             borderColor: '#38bdf8',
             borderDash: [5, 4],
@@ -394,7 +427,7 @@
           tooltip: { ...TOOLTIP_DEFAULTS, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}°C` } },
         },
         scales: {
-          x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+          x: { ticks: { color: TICK, font: { size: 11 }, maxTicksLimit: period <= 14 ? period : 10 }, grid: { color: GRID } },
           y: { ticks: { color: TICK, font: { size: 11 }, callback: v => v + '°' }, grid: { color: GRID } },
         },
       },
@@ -406,14 +439,14 @@
         labels,
         datasets: [
           {
-            label: 'This week',
+            label: labelThis,
             data: precipThis,
             borderColor: '#818cf8',
             backgroundColor: 'rgba(99,102,241,0.1)',
             fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
           },
           {
-            label: 'Prev week',
+            label: labelPrev,
             data: precipPrev,
             borderColor: '#818cf8',
             borderDash: [5, 4],
@@ -430,7 +463,7 @@
           tooltip: { ...TOOLTIP_DEFAULTS, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} mm` } },
         },
         scales: {
-          x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+          x: { ticks: { color: TICK, font: { size: 11 }, maxTicksLimit: period <= 14 ? period : 10 }, grid: { color: GRID } },
           y: { beginAtZero: true, ticks: { color: TICK, font: { size: 11 }, callback: v => v + ' mm' }, grid: { color: GRID } },
         },
       },
@@ -448,8 +481,8 @@
     statusEl.textContent = 'Loading...';
     document.getElementById('fav-btn').classList.add('hidden');
     try {
-      const data = await fetchWeather(lat, lon);
-      renderCharts(data);
+      const data = await fetchWeather(lat, lon, currentPeriod);
+      renderCharts(data, currentPeriod);
       statusEl.textContent = '';
       chartsEl.classList.remove('hidden');
       updateFavBtn();
@@ -491,6 +524,15 @@
   });
 
   document.getElementById('fav-btn').addEventListener('click', toggleFav);
+
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPeriod = parseInt(btn.dataset.days);
+      if (currentCity) loadWeather(currentCity.lat, currentCity.lon, currentCity.name);
+    });
+  });
 
   // Init favorites on load
   renderFavs();
