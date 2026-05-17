@@ -126,6 +126,68 @@
     }
 
     .hidden { display: none; }
+
+    .fav-btn {
+      background: none;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .fav-btn:hover { border-color: #f59e0b; color: #f59e0b; }
+    .fav-btn.saved { border-color: #f59e0b; color: #f59e0b; }
+
+    .favorites-section {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .fav-label {
+      font-size: 0.72rem;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chip:hover { border-color: #3b82f6; background: #1e3a5f40; }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      color: #475569;
+      cursor: pointer;
+      font-size: 0.7rem;
+      padding: 0 0.2rem;
+      line-height: 1;
+      border-radius: 50%;
+      transition: color 0.15s;
+    }
+
+    .chip-remove:hover { color: #f87171; }
   </style>
 </head>
 <body>
@@ -143,6 +205,12 @@
       <ul id="suggestions" class="suggestions hidden"></ul>
     </div>
     <span id="status"></span>
+    <button id="fav-btn" class="fav-btn hidden">☆ Save</button>
+  </div>
+
+  <div id="favorites-section" class="favorites-section hidden">
+    <span class="fav-label">Favorites</span>
+    <div id="fav-chips"></div>
   </div>
 
   <div id="charts" class="charts hidden">
@@ -158,9 +226,68 @@
 </main>
 
 <script>
-  let tempChart   = null;
-  let precipChart = null;
+  let tempChart    = null;
+  let precipChart  = null;
   let debounceTimer = null;
+  let currentCity  = null;
+
+  // ── Favorites ──────────────────────────────────────────────
+  const LS_KEY = 'weather-favorites';
+
+  const getFavs  = () => JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  const saveFavs = (f) => localStorage.setItem(LS_KEY, JSON.stringify(f));
+  const isFav    = (name) => getFavs().some(f => f.name === name);
+
+  function toggleFav() {
+    if (!currentCity) return;
+    const favs = getFavs();
+    const idx  = favs.findIndex(f => f.name === currentCity.name);
+    if (idx === -1) favs.push(currentCity);
+    else            favs.splice(idx, 1);
+    saveFavs(favs);
+    renderFavs();
+    updateFavBtn();
+  }
+
+  function removeFav(name) {
+    saveFavs(getFavs().filter(f => f.name !== name));
+    renderFavs();
+    updateFavBtn();
+  }
+
+  function updateFavBtn() {
+    const btn = document.getElementById('fav-btn');
+    if (!currentCity) { btn.classList.add('hidden'); return; }
+    btn.classList.remove('hidden');
+    const saved = isFav(currentCity.name);
+    btn.textContent = saved ? '★ Saved' : '☆ Save';
+    btn.classList.toggle('saved', saved);
+  }
+
+  function renderFavs() {
+    const favs    = getFavs();
+    const section = document.getElementById('favorites-section');
+    const chips   = document.getElementById('fav-chips');
+
+    if (!favs.length) { section.classList.add('hidden'); return; }
+    section.classList.remove('hidden');
+    chips.innerHTML = '';
+
+    favs.forEach(f => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = `<span>${f.name}</span><button class="chip-remove" title="Remove">✕</button>`;
+      chip.querySelector('span').addEventListener('click', () => {
+        cityInput.value = f.name;
+        loadWeather(f.lat, f.lon, f.name);
+      });
+      chip.querySelector('.chip-remove').addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeFav(f.name);
+      });
+      chips.appendChild(chip);
+    });
+  }
 
   async function searchCities(query) {
     const url = `https://geocoding-api.open-meteo.com/v1/search` +
@@ -315,14 +442,17 @@
   const statusEl    = document.getElementById('status');
   const chartsEl    = document.getElementById('charts');
 
-  async function loadWeather(lat, lon) {
+  async function loadWeather(lat, lon, name) {
+    currentCity = { name, lat, lon };
     chartsEl.classList.add('hidden');
     statusEl.textContent = 'Loading...';
+    document.getElementById('fav-btn').classList.add('hidden');
     try {
       const data = await fetchWeather(lat, lon);
       renderCharts(data);
       statusEl.textContent = '';
       chartsEl.classList.remove('hidden');
+      updateFavBtn();
     } catch {
       statusEl.textContent = 'Error loading data. Check your connection.';
     }
@@ -339,7 +469,7 @@
       li.addEventListener('click', () => {
         cityInput.value = r.name;
         suggList.classList.add('hidden');
-        loadWeather(r.latitude, r.longitude);
+        loadWeather(r.latitude, r.longitude, r.name);
       });
       suggList.appendChild(li);
     });
@@ -359,6 +489,11 @@
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.search-wrapper')) suggList.classList.add('hidden');
   });
+
+  document.getElementById('fav-btn').addEventListener('click', toggleFav);
+
+  // Init favorites on load
+  renderFavs();
 </script>
 
 </body>
