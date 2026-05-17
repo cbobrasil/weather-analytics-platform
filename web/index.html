@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 2rem 2.5rem 1.5rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      color: #64748b;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem;
+    }
+
+    .selector-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .selector-row label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .search-wrapper { position: relative; }
+
+    #city-input {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.95rem;
+      outline: none;
+      width: 260px;
+      transition: border-color 0.15s;
+    }
+
+    #city-input::placeholder { color: #475569; }
+    #city-input:focus { border-color: #3b82f6; }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      list-style: none;
+      z-index: 10;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .suggestions li {
+      padding: 0.6rem 1.1rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: #e2e8f0;
+      border-bottom: 1px solid #0f172a;
+    }
+
+    .suggestions li:last-child { border-bottom: none; }
+    .suggestions li:hover { background: #334155; }
+
+    #status {
+      font-size: 0.8rem;
+      color: #64748b;
+      min-height: 1.2em;
+    }
+
+    .charts {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .chart-card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      border: 1px solid #1e3a5f20;
+    }
+
+    .chart-card h2 {
+      font-size: 0.72rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Weather Analytics</h1>
+  <p>Temperature &amp; Precipitation — This week vs previous week · Open-Meteo API</p>
+</header>
+
+<main>
+  <div class="selector-row">
+    <label for="city-input">City</label>
+    <div class="search-wrapper">
+      <input id="city-input" type="text" placeholder="Search any city..." autocomplete="off" />
+      <ul id="suggestions" class="suggestions hidden"></ul>
+    </div>
+    <span id="status"></span>
+  </div>
+
+  <div id="charts" class="charts hidden">
+    <div class="chart-card">
+      <h2>Temperature (°C) — Max &amp; Min</h2>
+      <canvas id="temp-chart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h2>Precipitation (mm)</h2>
+      <canvas id="precip-chart"></canvas>
+    </div>
+  </div>
+</main>
+
+<script>
+  let tempChart   = null;
+  let precipChart = null;
+  let debounceTimer = null;
+
+  async function searchCities(query) {
+    const url = `https://geocoding-api.open-meteo.com/v1/search` +
+      `?name=${encodeURIComponent(query)}&count=6&language=en&format=json`;
+    const res = await fetch(url);
+    const data = await res.json();
+    return data.results || [];
+  }
+
+  async function fetchWeather(lat, lon) {
+    // past_days=13 + forecast_days=1 = 14 days exactly (2 full weeks)
+    const url =
+      `https://api.open-meteo.com/v1/forecast` +
+      `?latitude=${lat}&longitude=${lon}` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum` +
+      `&past_days=13&forecast_days=1` +
+      `&timezone=auto`;
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error');
+    return res.json();
+  }
+
+  // Returns ["Mon\n12/05", "Tue\n13/05", ...] for a given date string array
+  function fmtDayLabel(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const weekday = d.toLocaleDateString('en-GB', { weekday: 'short' });
+    const day     = String(d.getDate()).padStart(2, '0');
+    const month   = String(d.getMonth() + 1).padStart(2, '0');
+    return [weekday, `${day}/${month}`];
+  }
+
+  const GRID = 'rgba(255,255,255,0.05)';
+  const TICK = '#64748b';
+
+  const TOOLTIP_DEFAULTS = {
+    backgroundColor: '#0f172a',
+    borderColor: '#334155',
+    borderWidth: 1,
+    titleColor: '#94a3b8',
+    bodyColor: '#e2e8f0',
+  };
+
+  function renderCharts(data) {
+    const times   = data.daily.time;                  // 14 entries
+    const prevWeek = { idx: [0, 7] };
+    const thisWeek = { idx: [7, 14] };
+
+    const slice = (arr, w) => arr.slice(w.idx[0], w.idx[1]);
+
+    const labels   = slice(times, thisWeek).map(fmtDayLabel);
+    const maxThis  = slice(data.daily.temperature_2m_max,  thisWeek);
+    const maxPrev  = slice(data.daily.temperature_2m_max,  prevWeek);
+    const minThis  = slice(data.daily.temperature_2m_min,  thisWeek);
+    const minPrev  = slice(data.daily.temperature_2m_min,  prevWeek);
+    const precipThis = slice(data.daily.precipitation_sum, thisWeek);
+    const precipPrev = slice(data.daily.precipitation_sum, prevWeek);
+
+    if (tempChart)   tempChart.destroy();
+    if (precipChart) precipChart.destroy();
+
+    tempChart = new Chart(document.getElementById('temp-chart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Max — this week',
+            data: maxThis,
+            borderColor: '#f97316',
+            backgroundColor: 'rgba(249,115,22,0.08)',
+            fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
+          },
+          {
+            label: 'Max — prev week',
+            data: maxPrev,
+            borderColor: '#f97316',
+            borderDash: [5, 4],
+            backgroundColor: 'transparent',
+            fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
+          },
+          {
+            label: 'Min — this week',
+            data: minThis,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.08)',
+            fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
+          },
+          {
+            label: 'Min — prev week',
+            data: minPrev,
+            borderColor: '#38bdf8',
+            borderDash: [5, 4],
+            backgroundColor: 'transparent',
+            fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
+          tooltip: { ...TOOLTIP_DEFAULTS, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}°C` } },
+        },
+        scales: {
+          x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+          y: { ticks: { color: TICK, font: { size: 11 }, callback: v => v + '°' }, grid: { color: GRID } },
+        },
+      },
+    });
+
+    precipChart = new Chart(document.getElementById('precip-chart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'This week',
+            data: precipThis,
+            borderColor: '#818cf8',
+            backgroundColor: 'rgba(99,102,241,0.1)',
+            fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
+          },
+          {
+            label: 'Prev week',
+            data: precipPrev,
+            borderColor: '#818cf8',
+            borderDash: [5, 4],
+            backgroundColor: 'transparent',
+            fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
+          tooltip: { ...TOOLTIP_DEFAULTS, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} mm` } },
+        },
+        scales: {
+          x: { ticks: { color: TICK, font: { size: 11 } }, grid: { color: GRID } },
+          y: { beginAtZero: true, ticks: { color: TICK, font: { size: 11 }, callback: v => v + ' mm' }, grid: { color: GRID } },
+        },
+      },
+    });
+  }
+
+  const cityInput   = document.getElementById('city-input');
+  const suggList    = document.getElementById('suggestions');
+  const statusEl    = document.getElementById('status');
+  const chartsEl    = document.getElementById('charts');
+
+  async function loadWeather(lat, lon) {
+    chartsEl.classList.add('hidden');
+    statusEl.textContent = 'Loading...';
+    try {
+      const data = await fetchWeather(lat, lon);
+      renderCharts(data);
+      statusEl.textContent = '';
+      chartsEl.classList.remove('hidden');
+    } catch {
+      statusEl.textContent = 'Error loading data. Check your connection.';
+    }
+  }
+
+  function showSuggestions(results) {
+    suggList.innerHTML = '';
+    if (!results.length) { suggList.classList.add('hidden'); return; }
+
+    results.forEach(r => {
+      const li = document.createElement('li');
+      const parts = [r.name, r.admin1, r.country].filter(Boolean);
+      li.textContent = parts.join(', ');
+      li.addEventListener('click', () => {
+        cityInput.value = r.name;
+        suggList.classList.add('hidden');
+        loadWeather(r.latitude, r.longitude);
+      });
+      suggList.appendChild(li);
+    });
+    suggList.classList.remove('hidden');
+  }
+
+  cityInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const q = cityInput.value.trim();
+    if (q.length < 2) { suggList.classList.add('hidden'); return; }
+    debounceTimer = setTimeout(async () => {
+      const results = await searchCities(q);
+      showSuggestions(results);
+    }, 300);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrapper')) suggList.classList.add('hidden');
+  });
+</script>
+
+</body>
+</html>

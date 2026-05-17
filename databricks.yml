@@ -1,0 +1,30 @@
+bundle:
+  name: weather-analytics-platform
+
+workspace:
+  host: https://dbc-a12d7a39-d432.cloud.databricks.com
+
+variables:
+  catalog:
+    default: weather-project
+  schema:
+    default: weather_dev
+  cities:
+    default: "Lisbon,Porto,Madrid,Barcelona,Paris,Berlin,Rome,Amsterdam"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: weather-project
+      schema: weather_dev
+
+  prod:
+    mode: production
+    variables:
+      catalog: weather-project
+      schema: weather_prod
+
+include:
+  - resources/weather_pipeline.yml

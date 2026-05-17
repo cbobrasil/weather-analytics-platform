@@ -1,0 +1,6 @@
+# Databricks
+.databricks/
+
+# Variáveis de ambiente locais
+.env
+*.env.local

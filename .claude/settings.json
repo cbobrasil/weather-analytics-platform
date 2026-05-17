@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /home/clara/Repo/weather-analytics-platform/resources /home/clara/Repo/weather-analytics-platform/notebooks)"
+    ],
+    "additionalDirectories": [
+      "/home/clara/Repo/weather-analytics-platform"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+resources:
+  jobs:
+    weather_ingestion_job:
+      name: "[${bundle.target}] Weather Ingestion"
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"  # todos os dias às 6h
+        timezone_id: "Europe/Lisbon"
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
+
+      tasks:
+        - task_key: ingest_raw
+          notebook_task:
+            notebook_path: ../notebooks/01_ingest_weather.py
+            base_parameters:
+              cities: ${var.cities}
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+          environment_key: default
+
+        - task_key: run_dlt_pipeline
+          depends_on:
+            - task_key: ingest_raw
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.weather_dlt_pipeline.id}
+
+        - task_key: validate
+          depends_on:
+            - task_key: run_dlt_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/03_validate.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+          environment_key: default
+
+  pipelines:
+    weather_dlt_pipeline:
+      name: "[${bundle.target}] Weather DLT Pipeline"
+      catalog: ${var.catalog}
+      target: ${var.schema}
+      development: true
+      continuous: false
+      serverless: true
+      libraries:
+        - notebook:
+            path: ../notebooks/02_dlt_pipeline.py
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
