@@ -116,6 +116,10 @@
       border: 1px solid #1e3a5f20;
     }
 
+    .chart-card--tall canvas {
+      height: 380px !important;
+    }
+
     .chart-card h2 {
       font-size: 0.72rem;
       color: #64748b;
@@ -239,7 +243,7 @@
   </div>
 
   <div id="charts" class="charts hidden">
-    <div class="chart-card">
+    <div class="chart-card chart-card--tall">
       <h2>Temperature (°C) — Max &amp; Min</h2>
       <canvas id="temp-chart"></canvas>
     </div>
@@ -421,6 +425,7 @@
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
@@ -428,7 +433,7 @@
         },
         scales: {
           x: { ticks: { color: TICK, font: { size: 11 }, maxTicksLimit: period <= 14 ? period : 10 }, grid: { color: GRID } },
-          y: { ticks: { color: TICK, font: { size: 11 }, callback: v => v + '°' }, grid: { color: GRID } },
+          y: { min: -15, max: 45, ticks: { color: TICK, font: { size: 11 }, callback: v => v + '°', stepSize: 5 }, grid: { color: GRID } },
         },
       },
     });
