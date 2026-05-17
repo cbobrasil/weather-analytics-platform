@@ -15,8 +15,9 @@
       min-height: 100vh;
     }
 
+    /* ── Header ── */
     header {
-      padding: 2rem 2.5rem 1.5rem;
+      padding: 1.75rem 2.5rem 0;
       border-bottom: 1px solid #1e293b;
     }
 
@@ -30,23 +31,51 @@
     header p {
       color: #64748b;
       font-size: 0.8rem;
-      margin-top: 0.25rem;
+      margin-top: 0.2rem;
     }
 
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 1.25rem;
+    }
+
+    .tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.6rem 1.25rem;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab:hover { color: #94a3b8; }
+    .tab.active { color: #f1f5f9; border-bottom-color: #3b82f6; }
+
+    /* ── Main ── */
     main {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
       padding: 2rem 2.5rem;
     }
 
-    .selector-row {
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Search ── */
+    .controls-row {
       display: flex;
       align-items: center;
       gap: 1rem;
-      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
     }
 
-    .selector-row label {
+    .controls-row label {
       font-size: 0.8rem;
       color: #94a3b8;
       font-weight: 600;
@@ -57,7 +86,7 @@
 
     .search-wrapper { position: relative; }
 
-    #city-input {
+    .city-search {
       background: #1e293b;
       color: #f1f5f9;
       border: 1px solid #334155;
@@ -65,12 +94,12 @@
       padding: 0.55rem 1.1rem;
       font-size: 0.95rem;
       outline: none;
-      width: 260px;
+      width: 240px;
       transition: border-color 0.15s;
     }
 
-    #city-input::placeholder { color: #475569; }
-    #city-input:focus { border-color: #3b82f6; }
+    .city-search::placeholder { color: #475569; }
+    .city-search:focus { border-color: #3b82f6; }
 
     .suggestions {
       position: absolute;
@@ -97,39 +126,30 @@
     .suggestions li:last-child { border-bottom: none; }
     .suggestions li:hover { background: #334155; }
 
-    #status {
+    /* ── Period selector ── */
+    .period-selector { display: flex; gap: 0.35rem; }
+
+    .period-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      transition: all 0.15s;
+    }
+
+    .period-btn:hover { border-color: #3b82f6; color: #93c5fd; }
+    .period-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+
+    /* ── Status / fav btn ── */
+    .status-text {
       font-size: 0.8rem;
       color: #64748b;
       min-height: 1.2em;
     }
-
-    .charts {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .chart-card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 1.5rem 1.75rem;
-      border: 1px solid #1e3a5f20;
-    }
-
-    .chart-card--tall canvas {
-      height: 380px !important;
-    }
-
-    .chart-card h2 {
-      font-size: 0.72rem;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-      margin-bottom: 1.25rem;
-    }
-
-    .hidden { display: none; }
 
     .fav-btn {
       background: none;
@@ -146,15 +166,16 @@
     .fav-btn:hover { border-color: #f59e0b; color: #f59e0b; }
     .fav-btn.saved { border-color: #f59e0b; color: #f59e0b; }
 
+    /* ── Favorites ── */
     .favorites-section {
       display: flex;
       align-items: center;
       gap: 0.75rem;
       flex-wrap: wrap;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
     }
 
-    .fav-label {
+    .section-label {
       font-size: 0.72rem;
       color: #64748b;
       font-weight: 600;
@@ -163,6 +184,7 @@
       white-space: nowrap;
     }
 
+    /* ── Chips ── */
     .chip {
       display: inline-flex;
       align-items: center;
@@ -179,6 +201,13 @@
 
     .chip:hover { border-color: #3b82f6; background: #1e3a5f40; }
 
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     .chip-remove {
       background: none;
       border: none;
@@ -193,77 +222,236 @@
 
     .chip-remove:hover { color: #f87171; }
 
-    .period-selector {
+    /* ── Charts ── */
+    .charts {
       display: flex;
-      gap: 0.35rem;
+      flex-direction: column;
+      gap: 1.5rem;
     }
 
-    .period-btn {
+    .chart-card {
       background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      color: #64748b;
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0.35rem 0.75rem;
-      transition: all 0.15s;
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      border: 1px solid #1e3a5f20;
     }
 
-    .period-btn:hover { border-color: #3b82f6; color: #93c5fd; }
-    .period-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .chart-card--tall canvas { height: 380px !important; }
+
+    .chart-card h2 {
+      font-size: 0.72rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      color: #334155;
+      padding: 4rem 2rem;
+      font-size: 0.9rem;
+    }
+
+    .empty-state p { margin-top: 0.5rem; font-size: 0.8rem; color: #1e3a5f; }
+
+    .hidden { display: none; }
   </style>
 </head>
 <body>
 
 <header>
   <h1>Weather Analytics</h1>
-  <p>Temperature &amp; Precipitation — This week vs previous week · Open-Meteo API</p>
+  <p>Temperature &amp; Precipitation · Open-Meteo API</p>
+  <nav class="tabs">
+    <button class="tab active" data-tab="single">City</button>
+    <button class="tab" data-tab="compare">Compare Cities</button>
+  </nav>
 </header>
 
 <main>
-  <div class="selector-row">
-    <label for="city-input">City</label>
-    <div class="search-wrapper">
-      <input id="city-input" type="text" placeholder="Search any city..." autocomplete="off" />
-      <ul id="suggestions" class="suggestions hidden"></ul>
+
+  <!-- ── Tab: Single City ── -->
+  <div id="tab-single" class="tab-panel active">
+    <div class="controls-row">
+      <label for="city-input">City</label>
+      <div class="search-wrapper">
+        <input id="city-input" class="city-search" type="text" placeholder="Search any city..." autocomplete="off" />
+        <ul id="suggestions" class="suggestions hidden"></ul>
+      </div>
+      <div class="period-selector" id="single-period">
+        <button class="period-btn active" data-days="7">7d</button>
+        <button class="period-btn" data-days="14">14d</button>
+        <button class="period-btn" data-days="30">30d</button>
+      </div>
+      <span id="status" class="status-text"></span>
+      <button id="fav-btn" class="fav-btn hidden">☆ Save</button>
     </div>
-    <div class="period-selector">
-      <button class="period-btn active" data-days="7">7d</button>
-      <button class="period-btn" data-days="14">14d</button>
-      <button class="period-btn" data-days="30">30d</button>
+
+    <div id="favorites-section" class="favorites-section hidden">
+      <span class="section-label">Favorites</span>
+      <div id="fav-chips"></div>
     </div>
-    <span id="status"></span>
-    <button id="fav-btn" class="fav-btn hidden">☆ Save</button>
+
+    <div id="charts" class="charts hidden">
+      <div class="chart-card chart-card--tall">
+        <h2>Temperature (°C) — Max &amp; Min</h2>
+        <canvas id="temp-chart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Precipitation (mm)</h2>
+        <canvas id="precip-chart"></canvas>
+      </div>
+    </div>
   </div>
 
-  <div id="favorites-section" class="favorites-section hidden">
-    <span class="fav-label">Favorites</span>
-    <div id="fav-chips"></div>
+  <!-- ── Tab: Compare Cities ── -->
+  <div id="tab-compare" class="tab-panel">
+    <div class="controls-row">
+      <label for="cmp-input">Add city</label>
+      <div class="search-wrapper">
+        <input id="cmp-input" class="city-search" type="text" placeholder="Search any city..." autocomplete="off" />
+        <ul id="cmp-suggestions" class="suggestions hidden"></ul>
+      </div>
+      <div class="period-selector" id="cmp-period">
+        <button class="period-btn active" data-days="7">7d</button>
+        <button class="period-btn" data-days="14">14d</button>
+        <button class="period-btn" data-days="30">30d</button>
+      </div>
+      <span id="cmp-status" class="status-text"></span>
+    </div>
+
+    <div id="cmp-chips" class="favorites-section hidden">
+      <span class="section-label">Cities</span>
+      <div id="cmp-chip-list"></div>
+    </div>
+
+    <div id="cmp-charts" class="charts hidden">
+      <div class="chart-card chart-card--tall">
+        <h2>Temperature Max (°C)</h2>
+        <canvas id="cmp-temp-chart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Precipitation (mm)</h2>
+        <canvas id="cmp-precip-chart"></canvas>
+      </div>
+    </div>
+
+    <div id="cmp-empty" class="empty-state">
+      Search and add cities to compare
+      <p>Up to 4 cities · same time period · same scale</p>
+    </div>
   </div>
 
-  <div id="charts" class="charts hidden">
-    <div class="chart-card chart-card--tall">
-      <h2>Temperature (°C) — Max &amp; Min</h2>
-      <canvas id="temp-chart"></canvas>
-    </div>
-    <div class="chart-card">
-      <h2>Precipitation (mm)</h2>
-      <canvas id="precip-chart"></canvas>
-    </div>
-  </div>
 </main>
 
 <script>
+  // ── Shared constants ────────────────────────────────────────
+  const GRID = 'rgba(255,255,255,0.05)';
+  const TICK = '#64748b';
+  const TOOLTIP = {
+    backgroundColor: '#0f172a',
+    borderColor: '#334155',
+    borderWidth: 1,
+    titleColor: '#94a3b8',
+    bodyColor: '#e2e8f0',
+  };
+  const CMP_COLORS = ['#f97316', '#06b6d4', '#22c55e', '#ec4899'];
+
+  // ── Tab switching ───────────────────────────────────────────
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // ── Geocoding ───────────────────────────────────────────────
+  async function searchCities(query) {
+    const res  = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=en&format=json`);
+    const data = await res.json();
+    return data.results || [];
+  }
+
+  function makeSuggestions(inputEl, listEl, onSelect) {
+    let timer = null;
+    inputEl.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = inputEl.value.trim();
+      if (q.length < 2) { listEl.classList.add('hidden'); return; }
+      timer = setTimeout(async () => {
+        const results = await searchCities(q);
+        listEl.innerHTML = '';
+        if (!results.length) { listEl.classList.add('hidden'); return; }
+        results.forEach(r => {
+          const li = document.createElement('li');
+          li.textContent = [r.name, r.admin1, r.country].filter(Boolean).join(', ');
+          li.addEventListener('click', () => {
+            inputEl.value = r.name;
+            listEl.classList.add('hidden');
+            onSelect(r);
+          });
+          listEl.appendChild(li);
+        });
+        listEl.classList.remove('hidden');
+      }, 300);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrapper')) {
+      document.querySelectorAll('.suggestions').forEach(s => s.classList.add('hidden'));
+    }
+  });
+
+  // ── Weather API ─────────────────────────────────────────────
+  async function fetchWeather(lat, lon, days, compareMode = false) {
+    const pastDays = compareMode ? days - 1 : days * 2 - 1;
+    const url = `https://api.open-meteo.com/v1/forecast` +
+      `?latitude=${lat}&longitude=${lon}` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum` +
+      `&past_days=${pastDays}&forecast_days=1&timezone=auto`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error');
+    return res.json();
+  }
+
+  // ── Label helpers ───────────────────────────────────────────
+  function fmtDayLabel(dateStr, period) {
+    const d     = new Date(dateStr + 'T00:00:00');
+    const day   = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    if (period === 7) {
+      return [d.toLocaleDateString('en-GB', { weekday: 'short' }), `${day}/${month}`];
+    }
+    return `${day}/${month}`;
+  }
+
+  function periodLabel(period) {
+    if (period === 7)  return ['This week',    'Prev week'];
+    if (period === 14) return ['Last 14 days', 'Prev 14 days'];
+    return ['Last 30 days', 'Prev 30 days'];
+  }
+
+  const xScale = (period) => ({
+    ticks: { color: TICK, font: { size: 11 }, maxTicksLimit: period <= 14 ? period : 10 },
+    grid: { color: GRID },
+  });
+
+  // ════════════════════════════════════════════════════════════
+  // SINGLE CITY TAB
+  // ════════════════════════════════════════════════════════════
   let tempChart     = null;
   let precipChart   = null;
-  let debounceTimer = null;
   let currentCity   = null;
   let currentPeriod = 7;
 
-  // ── Favorites ──────────────────────────────────────────────
-  const LS_KEY = 'weather-favorites';
-
+  // ── Favorites ────────────────────────────────────────────────
+  const LS_KEY   = 'weather-favorites';
   const getFavs  = () => JSON.parse(localStorage.getItem(LS_KEY) || '[]');
   const saveFavs = (f) => localStorage.setItem(LS_KEY, JSON.stringify(f));
   const isFav    = (name) => getFavs().some(f => f.name === name);
@@ -272,15 +460,8 @@
     if (!currentCity) return;
     const favs = getFavs();
     const idx  = favs.findIndex(f => f.name === currentCity.name);
-    if (idx === -1) favs.push(currentCity);
-    else            favs.splice(idx, 1);
+    if (idx === -1) favs.push(currentCity); else favs.splice(idx, 1);
     saveFavs(favs);
-    renderFavs();
-    updateFavBtn();
-  }
-
-  function removeFav(name) {
-    saveFavs(getFavs().filter(f => f.name !== name));
     renderFavs();
     updateFavBtn();
   }
@@ -298,90 +479,41 @@
     const favs    = getFavs();
     const section = document.getElementById('favorites-section');
     const chips   = document.getElementById('fav-chips');
-
     if (!favs.length) { section.classList.add('hidden'); return; }
     section.classList.remove('hidden');
     chips.innerHTML = '';
-
     favs.forEach(f => {
       const chip = document.createElement('div');
       chip.className = 'chip';
       chip.innerHTML = `<span>${f.name}</span><button class="chip-remove" title="Remove">✕</button>`;
       chip.querySelector('span').addEventListener('click', () => {
-        cityInput.value = f.name;
+        document.getElementById('city-input').value = f.name;
         loadWeather(f.lat, f.lon, f.name);
       });
       chip.querySelector('.chip-remove').addEventListener('click', (e) => {
         e.stopPropagation();
-        removeFav(f.name);
+        saveFavs(getFavs().filter(x => x.name !== f.name));
+        renderFavs();
+        updateFavBtn();
       });
       chips.appendChild(chip);
     });
   }
 
-  async function searchCities(query) {
-    const url = `https://geocoding-api.open-meteo.com/v1/search` +
-      `?name=${encodeURIComponent(query)}&count=6&language=en&format=json`;
-    const res = await fetch(url);
-    const data = await res.json();
-    return data.results || [];
-  }
-
-  async function fetchWeather(lat, lon, period) {
-    // fetch exactly period*2 days: second half = this period, first half = prev period
-    const url =
-      `https://api.open-meteo.com/v1/forecast` +
-      `?latitude=${lat}&longitude=${lon}` +
-      `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum` +
-      `&past_days=${period * 2 - 1}&forecast_days=1` +
-      `&timezone=auto`;
-
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('API error');
-    return res.json();
-  }
-
-  function fmtDayLabel(dateStr, period) {
-    const d     = new Date(dateStr + 'T00:00:00');
-    const day   = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    if (period === 7) {
-      const weekday = d.toLocaleDateString('en-GB', { weekday: 'short' });
-      return [weekday, `${day}/${month}`];
-    }
-    return `${day}/${month}`;
-  }
-
-  function periodLabel(period) {
-    if (period === 7)  return ['This week',   'Prev week'];
-    if (period === 14) return ['Last 14 days', 'Prev 14 days'];
-    return ['Last 30 days', 'Prev 30 days'];
-  }
-
-  const GRID = 'rgba(255,255,255,0.05)';
-  const TICK = '#64748b';
-
-  const TOOLTIP_DEFAULTS = {
-    backgroundColor: '#0f172a',
-    borderColor: '#334155',
-    borderWidth: 1,
-    titleColor: '#94a3b8',
-    bodyColor: '#e2e8f0',
-  };
-
+  // ── Render single-city charts ────────────────────────────────
   function renderCharts(data, period) {
     const times = data.daily.time;
     const half  = period;
-    const slice = (arr, start, end) => arr.slice(start, end);
+    const s     = (arr, a, b) => arr.slice(a, b);
 
-    const labels     = slice(times, half, half * 2).map(d => fmtDayLabel(d, period));
-    const maxThis    = slice(data.daily.temperature_2m_max,  half, half * 2);
-    const maxPrev    = slice(data.daily.temperature_2m_max,  0, half);
-    const minThis    = slice(data.daily.temperature_2m_min,  half, half * 2);
-    const minPrev    = slice(data.daily.temperature_2m_min,  0, half);
-    const precipThis = slice(data.daily.precipitation_sum,   half, half * 2);
-    const precipPrev = slice(data.daily.precipitation_sum,   0, half);
-    const [labelThis, labelPrev] = periodLabel(period);
+    const labels     = s(times, half, half * 2).map(d => fmtDayLabel(d, period));
+    const maxThis    = s(data.daily.temperature_2m_max, half, half * 2);
+    const maxPrev    = s(data.daily.temperature_2m_max, 0, half);
+    const minThis    = s(data.daily.temperature_2m_min, half, half * 2);
+    const minPrev    = s(data.daily.temperature_2m_min, 0, half);
+    const precipThis = s(data.daily.precipitation_sum,  half, half * 2);
+    const precipPrev = s(data.daily.precipitation_sum,  0, half);
+    const [lThis, lPrev] = periodLabel(period);
 
     if (tempChart)   tempChart.destroy();
     if (precipChart) precipChart.destroy();
@@ -391,48 +523,21 @@
       data: {
         labels,
         datasets: [
-          {
-            label: `Max — ${labelThis}`,
-            data: maxThis,
-            borderColor: '#f97316',
-            backgroundColor: 'rgba(249,115,22,0.08)',
-            fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
-          },
-          {
-            label: `Max — ${labelPrev}`,
-            data: maxPrev,
-            borderColor: '#f97316',
-            borderDash: [5, 4],
-            backgroundColor: 'transparent',
-            fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
-          },
-          {
-            label: `Min — ${labelThis}`,
-            data: minThis,
-            borderColor: '#38bdf8',
-            backgroundColor: 'rgba(56,189,248,0.08)',
-            fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
-          },
-          {
-            label: `Min — ${labelPrev}`,
-            data: minPrev,
-            borderColor: '#38bdf8',
-            borderDash: [5, 4],
-            backgroundColor: 'transparent',
-            fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
-          },
+          { label: `Max — ${lThis}`, data: maxThis,  borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.08)',  fill: true,  tension: 0.35, pointRadius: 4, pointHoverRadius: 6 },
+          { label: `Max — ${lPrev}`, data: maxPrev,  borderColor: '#f97316', backgroundColor: 'transparent',             fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5, borderDash: [5,4] },
+          { label: `Min — ${lThis}`, data: minThis,  borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.08)',  fill: true,  tension: 0.35, pointRadius: 4, pointHoverRadius: 6 },
+          { label: `Min — ${lPrev}`, data: minPrev,  borderColor: '#38bdf8', backgroundColor: 'transparent',             fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5, borderDash: [5,4] },
         ],
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
-          tooltip: { ...TOOLTIP_DEFAULTS, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}°C` } },
+          tooltip: { ...TOOLTIP, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}°C` } },
         },
         scales: {
-          x: { ticks: { color: TICK, font: { size: 11 }, maxTicksLimit: period <= 14 ? period : 10 }, grid: { color: GRID } },
+          x: xScale(period),
           y: { min: -15, max: 45, ticks: { color: TICK, font: { size: 11 }, callback: v => v + '°', stepSize: 5 }, grid: { color: GRID } },
         },
       },
@@ -443,21 +548,8 @@
       data: {
         labels,
         datasets: [
-          {
-            label: labelThis,
-            data: precipThis,
-            borderColor: '#818cf8',
-            backgroundColor: 'rgba(99,102,241,0.1)',
-            fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
-          },
-          {
-            label: labelPrev,
-            data: precipPrev,
-            borderColor: '#818cf8',
-            borderDash: [5, 4],
-            backgroundColor: 'transparent',
-            fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5,
-          },
+          { label: lThis, data: precipThis, borderColor: '#818cf8', backgroundColor: 'rgba(99,102,241,0.1)', fill: true,  tension: 0.35, pointRadius: 4, pointHoverRadius: 6 },
+          { label: lPrev, data: precipPrev, borderColor: '#818cf8', backgroundColor: 'transparent',          fill: false, tension: 0.35, pointRadius: 3, pointHoverRadius: 5, borderDash: [5,4] },
         ],
       },
       options: {
@@ -465,23 +557,20 @@
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
-          tooltip: { ...TOOLTIP_DEFAULTS, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} mm` } },
+          tooltip: { ...TOOLTIP, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} mm` } },
         },
         scales: {
-          x: { ticks: { color: TICK, font: { size: 11 }, maxTicksLimit: period <= 14 ? period : 10 }, grid: { color: GRID } },
+          x: xScale(period),
           y: { beginAtZero: true, ticks: { color: TICK, font: { size: 11 }, callback: v => v + ' mm' }, grid: { color: GRID } },
         },
       },
     });
   }
 
-  const cityInput   = document.getElementById('city-input');
-  const suggList    = document.getElementById('suggestions');
-  const statusEl    = document.getElementById('status');
-  const chartsEl    = document.getElementById('charts');
-
   async function loadWeather(lat, lon, name) {
     currentCity = { name, lat, lon };
+    const chartsEl = document.getElementById('charts');
+    const statusEl = document.getElementById('status');
     chartsEl.classList.add('hidden');
     statusEl.textContent = 'Loading...';
     document.getElementById('fav-btn').classList.add('hidden');
@@ -492,55 +581,177 @@
       chartsEl.classList.remove('hidden');
       updateFavBtn();
     } catch {
-      statusEl.textContent = 'Error loading data. Check your connection.';
+      statusEl.textContent = 'Error loading data.';
     }
   }
 
-  function showSuggestions(results) {
-    suggList.innerHTML = '';
-    if (!results.length) { suggList.classList.add('hidden'); return; }
+  // Single city search
+  makeSuggestions(
+    document.getElementById('city-input'),
+    document.getElementById('suggestions'),
+    (r) => loadWeather(r.latitude, r.longitude, r.name)
+  );
 
-    results.forEach(r => {
-      const li = document.createElement('li');
-      const parts = [r.name, r.admin1, r.country].filter(Boolean);
-      li.textContent = parts.join(', ');
-      li.addEventListener('click', () => {
-        cityInput.value = r.name;
-        suggList.classList.add('hidden');
-        loadWeather(r.latitude, r.longitude, r.name);
-      });
-      suggList.appendChild(li);
-    });
-    suggList.classList.remove('hidden');
-  }
-
-  cityInput.addEventListener('input', () => {
-    clearTimeout(debounceTimer);
-    const q = cityInput.value.trim();
-    if (q.length < 2) { suggList.classList.add('hidden'); return; }
-    debounceTimer = setTimeout(async () => {
-      const results = await searchCities(q);
-      showSuggestions(results);
-    }, 300);
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-wrapper')) suggList.classList.add('hidden');
-  });
-
-  document.getElementById('fav-btn').addEventListener('click', toggleFav);
-
-  document.querySelectorAll('.period-btn').forEach(btn => {
+  // Single city period buttons
+  document.querySelectorAll('#single-period .period-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#single-period .period-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentPeriod = parseInt(btn.dataset.days);
       if (currentCity) loadWeather(currentCity.lat, currentCity.lon, currentCity.name);
     });
   });
 
-  // Init favorites on load
+  document.getElementById('fav-btn').addEventListener('click', toggleFav);
   renderFavs();
+
+  // ════════════════════════════════════════════════════════════
+  // COMPARE CITIES TAB
+  // ════════════════════════════════════════════════════════════
+  let compareCities  = [];
+  let cmpTempChart   = null;
+  let cmpPrecipChart = null;
+  let cmpPeriod      = 7;
+
+  function cmpColorFor(idx) { return CMP_COLORS[idx % CMP_COLORS.length]; }
+
+  function renderCmpChips() {
+    const section  = document.getElementById('cmp-chips');
+    const chipList = document.getElementById('cmp-chip-list');
+    const empty    = document.getElementById('cmp-empty');
+
+    if (!compareCities.length) {
+      section.classList.add('hidden');
+      document.getElementById('cmp-charts').classList.add('hidden');
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    section.classList.remove('hidden');
+    empty.classList.add('hidden');
+    chipList.innerHTML = '';
+
+    compareCities.forEach((c, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = `<span class="chip-dot" style="background:${c.color}"></span><span>${c.name}</span><button class="chip-remove" title="Remove">✕</button>`;
+      chip.querySelector('.chip-remove').addEventListener('click', (e) => {
+        e.stopPropagation();
+        compareCities.splice(i, 1);
+        // reassign colors after removal
+        compareCities.forEach((x, j) => x.color = cmpColorFor(j));
+        renderCmpChips();
+        if (compareCities.length) updateCmpCharts();
+      });
+      chipList.appendChild(chip);
+    });
+  }
+
+  async function updateCmpCharts() {
+    const statusEl = document.getElementById('cmp-status');
+    statusEl.textContent = 'Loading...';
+    try {
+      const allData = await Promise.all(
+        compareCities.map(c => fetchWeather(c.lat, c.lon, cmpPeriod, true).then(d => ({ city: c, data: d })))
+      );
+      renderCmpCharts(allData, cmpPeriod);
+      statusEl.textContent = '';
+      document.getElementById('cmp-charts').classList.remove('hidden');
+    } catch {
+      statusEl.textContent = 'Error loading data.';
+    }
+  }
+
+  function renderCmpCharts(allData, period) {
+    const labels = allData[0].data.daily.time.map(d => fmtDayLabel(d, period));
+
+    if (cmpTempChart)   cmpTempChart.destroy();
+    if (cmpPrecipChart) cmpPrecipChart.destroy();
+
+    cmpTempChart = new Chart(document.getElementById('cmp-temp-chart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: allData.map(({ city, data }) => ({
+          label: city.name,
+          data: data.daily.temperature_2m_max,
+          borderColor: city.color,
+          backgroundColor: city.color + '18',
+          fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
+        })),
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
+          tooltip: { ...TOOLTIP, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}°C` } },
+        },
+        scales: {
+          x: xScale(period),
+          y: { min: -15, max: 45, ticks: { color: TICK, font: { size: 11 }, callback: v => v + '°', stepSize: 5 }, grid: { color: GRID } },
+        },
+      },
+    });
+
+    cmpPrecipChart = new Chart(document.getElementById('cmp-precip-chart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: allData.map(({ city, data }) => ({
+          label: city.name,
+          data: data.daily.precipitation_sum,
+          borderColor: city.color,
+          backgroundColor: 'transparent',
+          fill: false, tension: 0.35, pointRadius: 4, pointHoverRadius: 6,
+        })),
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } },
+          tooltip: { ...TOOLTIP, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} mm` } },
+        },
+        scales: {
+          x: xScale(period),
+          y: { beginAtZero: true, ticks: { color: TICK, font: { size: 11 }, callback: v => v + ' mm' }, grid: { color: GRID } },
+        },
+      },
+    });
+  }
+
+  // Compare search
+  makeSuggestions(
+    document.getElementById('cmp-input'),
+    document.getElementById('cmp-suggestions'),
+    (r) => {
+      if (compareCities.length >= 4) {
+        document.getElementById('cmp-status').textContent = 'Maximum 4 cities.';
+        return;
+      }
+      if (compareCities.some(c => c.name === r.name)) {
+        document.getElementById('cmp-status').textContent = `${r.name} already added.`;
+        return;
+      }
+      const idx = compareCities.length;
+      compareCities.push({ name: r.name, lat: r.latitude, lon: r.longitude, color: cmpColorFor(idx) });
+      document.getElementById('cmp-input').value = '';
+      document.getElementById('cmp-status').textContent = '';
+      renderCmpChips();
+      updateCmpCharts();
+    }
+  );
+
+  // Compare period buttons
+  document.querySelectorAll('#cmp-period .period-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cmp-period .period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cmpPeriod = parseInt(btn.dataset.days);
+      if (compareCities.length) updateCmpCharts();
+    });
+  });
 </script>
 
 </body>
